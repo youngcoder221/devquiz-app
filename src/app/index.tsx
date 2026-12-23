@@ -1,28 +1,42 @@
-import { StyleSheet, Text, View, Pressable } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { CATEGORIES, QUESTIONS, getQuestionsByCategory } from '@/data/quizData';
+import { CategoryCard } from '@/components/CategoryCard';
 import { COLORS } from '@/constants/theme';
-import { CATEGORIES, QUESTIONS } from '@/data/quizData';
 
 export default function HomeScreen() {
+  const router = useRouter();
+
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.badge}>{'<DevQuiz />'}</Text>
-        <Text style={styles.title}>Prêt à tester tes compétences ?</Text>
-        <Text style={styles.subtitle}>
-          {CATEGORIES.length} thèmes • {QUESTIONS.length} questions pour tester tes compétences.
-        </Text>
-
-        <Pressable
-          style={({ pressed }) => [
-            styles.button,
-            pressed && styles.buttonPressed,
-          ]}
-          onPress={() => alert('Bientôt : la liste des catégories !')}
-        >
-          <Text style={styles.buttonText}>Commencer</Text>
-        </Pressable>
-      </View>
+      <FlatList
+        data={CATEGORIES}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Text style={styles.logo}>{'<DevQuiz />'}</Text>
+            <Text style={styles.title}>Choisis ton thème</Text>
+            <Text style={styles.subtitle}>
+              {CATEGORIES.length} catégories • {QUESTIONS.length} questions pour progresser chaque jour
+            </Text>
+          </View>
+        }
+        renderItem={({ item }) => (
+          <CategoryCard
+            category={item}
+            questionCount={getQuestionsByCategory(item.id).length}
+            onPress={() =>
+              router.push({
+                pathname: '/quiz/[categoryId]',
+                params: { categoryId: item.id },
+              })
+            }
+          />
+        )}
+      />
     </SafeAreaView>
   );
 }
@@ -32,45 +46,29 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 24,
+  listContent: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 32,
   },
-  badge: {
-    fontSize: 28,
+  header: {
+    marginBottom: 24,
+  },
+  logo: {
+    fontSize: 16,
     fontWeight: '800',
     color: COLORS.primary,
-    marginBottom: 16,
+    marginBottom: 6,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: 28,
+    fontWeight: '800',
     color: COLORS.text,
-    textAlign: 'center',
-    marginBottom: 12,
+    marginBottom: 6,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: 14,
     color: COLORS.textMuted,
-    textAlign: 'center',
-    lineHeight: 24,
-    marginBottom: 32,
-  },
-  button: {
-    backgroundColor: COLORS.primary,
-    paddingVertical: 14,
-    paddingHorizontal: 32,
-    borderRadius: 12,
-  },
-  buttonPressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.98 }],
-  },
-  buttonText: {
-    color: COLORS.background,
-    fontSize: 16,
-    fontWeight: '700',
+    lineHeight: 20,
   },
 });

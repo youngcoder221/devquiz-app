@@ -9,12 +9,14 @@ type IoniconName = ComponentProps<typeof Ionicons>['name'];
 interface CategoryCardProps {
   category: Category;
   questionCount: number;
+  bestScore?: number;
   onPress: () => void;
 }
 
 export function CategoryCard({
   category,
   questionCount,
+  bestScore,
   onPress,
 }: CategoryCardProps) {
   return (
@@ -40,9 +42,21 @@ export function CategoryCard({
         <Text style={styles.description} numberOfLines={2}>
           {category.description}
         </Text>
-        <Text style={[styles.count, { color: category.color }]}>
-          {questionCount} questions
-        </Text>
+
+        <View style={styles.metaRow}>
+          <Text style={[styles.count, { color: category.color }]}>
+            {questionCount} questions
+          </Text>
+
+          {bestScore !== undefined && (
+            <View style={styles.recordBadge}>
+              <Ionicons name="trophy" size={12} color={COLORS.warning} />
+              <Text style={styles.recordText}>
+                Record : {bestScore}/{questionCount}
+              </Text>
+            </View>
+          )}
+        </View>
       </View>
 
       <Ionicons name="chevron-forward" size={20} color={COLORS.textMuted} />
@@ -88,10 +102,30 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: COLORS.textMuted,
     lineHeight: 18,
-    marginBottom: 6,
+    marginBottom: 8,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 10,
   },
   count: {
     fontSize: 12,
     fontWeight: '700',
+  },
+  recordBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: `${COLORS.warning}18`,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  recordText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.warning,
   },
 });

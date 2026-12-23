@@ -1,3 +1,4 @@
+import { saveBestScore } from '@/utils/storage';
 import { useState } from 'react';
 import {
   Platform,
@@ -25,6 +26,7 @@ export default function QuizScreen() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
+  const [isNewRecord, setIsNewRecord] = useState(false);
 
   const currentQuestion = questions[currentIndex];
 
@@ -55,21 +57,26 @@ export default function QuizScreen() {
     }
   }
 
-  function handleNext() {
-    if (isLastQuestion) {
-      setIsFinished(true);
-    } else {
-      setCurrentIndex((prev) => prev + 1);
-      setSelectedIndex(null);
+  async function handleNext() {
+  if (isLastQuestion) {
+    if (category) {
+      const newRecord = await saveBestScore(category.id, score);
+      setIsNewRecord(newRecord);
     }
-  }
-
-  function handleRestart() {
-    setCurrentIndex(0);
+    setIsFinished(true);
+  } else {
+    setCurrentIndex((prev) => prev + 1);
     setSelectedIndex(null);
-    setScore(0);
-    setIsFinished(false);
   }
+}
+
+function handleRestart() {
+  setCurrentIndex(0);
+  setSelectedIndex(null);
+  setScore(0);
+  setIsNewRecord(false);
+  setIsFinished(false);
+}
 
   // Écran de fin temporaire (qu'on améliorera avec sauvegarde à l'Étape 6)
   if (isFinished) {
@@ -85,6 +92,12 @@ export default function QuizScreen() {
             color={percentage >= 60 ? COLORS.warning : COLORS.primary}
             style={{ marginBottom: 16 }}
           />
+          {isNewRecord && (
+          <View style={styles.newRecordBadge}>
+            <Ionicons name="sparkles" size={14} color={COLORS.background} />
+            <Text style={styles.newRecordText}>Nouveau record !</Text>
+          </View>
+        )}
           <Text style={styles.resultTitle}>Quiz terminé !</Text>
           <Text style={styles.resultScore}>
             {score} / {questions.length} ({percentage}%)
@@ -348,4 +361,19 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: 12,
   },
+  newRecordBadge: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: 6,
+  backgroundColor: COLORS.warning,
+  paddingHorizontal: 14,
+  paddingVertical: 6,
+  borderRadius: 999,
+  marginBottom: 12,
+},
+newRecordText: {
+  color: COLORS.background,
+  fontSize: 13,
+  fontWeight: '800',
+},
 });

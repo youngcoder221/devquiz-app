@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '@/constants/theme';
+import { CATEGORIES, QUESTIONS } from '@/data/quizData';
 
 export default function HomeScreen() {
   return (
@@ -9,7 +10,7 @@ export default function HomeScreen() {
         <Text style={styles.badge}>{'<DevQuiz />'}</Text>
         <Text style={styles.title}>Prêt à tester tes compétences ?</Text>
         <Text style={styles.subtitle}>
-          Des quiz rapides sur JavaScript, TypeScript, React, Node.js et Git.
+          {CATEGORIES.length} thèmes • {QUESTIONS.length} questions pour tester tes compétences.
         </Text>
 
         <Pressable
